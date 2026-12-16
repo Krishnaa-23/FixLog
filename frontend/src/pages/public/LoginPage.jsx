@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -7,19 +8,21 @@ const LoginPage = () => {
     email: '',
     password: ''
   });
+
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    // Clear error when user starts typing
+
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -30,35 +33,39 @@ const LoginPage = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email';
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Password is required';
     }
-    
+
     return newErrors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const newErrors = validateForm();
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
-    
+
     setIsLoading(true);
+
     try {
       await login(formData.email, formData.password);
       navigate('/dashboard');
     } catch (error) {
-      setErrors({ submit: error.message || 'Login failed. Please try again.' });
+      setErrors({
+        submit: error.message || 'Login failed. Please try again.'
+      });
     } finally {
       setIsLoading(false);
     }
@@ -72,11 +79,18 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen bg-dark-bg flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md">
+
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="text-3xl font-bold text-accent-red hover:text-accent-coral transition-colors">
-            XYZ
+          <Link
+            to="/"
+            className="text-3xl font-bold text-accent-red hover:text-accent-coral transition-colors"
+          >
+            FixLog
           </Link>
+          <p className="text-text-muted mt-2 text-sm">
+            Bug Tracking and Issue Management
+          </p>
         </div>
 
         {/* Login Form */}
@@ -86,11 +100,16 @@ const LoginPage = () => {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-text-primary mb-2"
+              >
                 Email Address
               </label>
+
               <input
                 type="email"
                 id="email"
@@ -102,16 +121,23 @@ const LoginPage = () => {
                   errors.email ? 'border-accent-red' : 'border-gray-600'
                 }`}
               />
+
               {errors.email && (
-                <p className="mt-1 text-sm text-accent-red">{errors.email}</p>
+                <p className="mt-1 text-sm text-accent-red">
+                  {errors.email}
+                </p>
               )}
             </div>
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-text-primary mb-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-text-primary mb-2"
+              >
                 Password
               </label>
+
               <input
                 type="password"
                 id="password"
@@ -123,15 +149,18 @@ const LoginPage = () => {
                   errors.password ? 'border-accent-red' : 'border-gray-600'
                 }`}
               />
+
               {errors.password && (
-                <p className="mt-1 text-sm text-accent-red">{errors.password}</p>
+                <p className="mt-1 text-sm text-accent-red">
+                  {errors.password}
+                </p>
               )}
             </div>
 
             {/* Forgot Password */}
             <div className="text-right">
-              <Link 
-                to="/forgot-password" 
+              <Link
+                to="/forgot-password"
                 className="text-sm text-accent-red hover:text-accent-coral transition-colors"
               >
                 Forgot Password?
@@ -141,7 +170,9 @@ const LoginPage = () => {
             {/* Submit Error */}
             {errors.submit && (
               <div className="p-3 bg-accent-red/10 border border-accent-red rounded-lg">
-                <p className="text-sm text-accent-red">{errors.submit}</p>
+                <p className="text-sm text-accent-red">
+                  {errors.submit}
+                </p>
               </div>
             )}
 
@@ -159,8 +190,11 @@ const LoginPage = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-600"></div>
               </div>
+
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-card-bg text-text-muted">OR</span>
+                <span className="px-2 bg-card-bg text-text-muted">
+                  OR
+                </span>
               </div>
             </div>
 
@@ -170,7 +204,9 @@ const LoginPage = () => {
               onClick={handleGoogleLogin}
               className="w-full bg-dark-bg hover:bg-gray-700 border border-gray-600 hover:border-gray-500 text-text-primary font-medium py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center space-x-2"
             >
-              <span className="text-lg font-bold text-accent-red">[G]</span>
+              <span className="text-lg font-bold text-accent-red">
+                [G]
+              </span>
               <span>Login with Google</span>
             </button>
           </form>
@@ -179,8 +215,8 @@ const LoginPage = () => {
           <div className="mt-8 text-center">
             <p className="text-text-muted">
               Don't have an account?{' '}
-              <Link 
-                to="/register" 
+              <Link
+                to="/register"
                 className="text-accent-red hover:text-accent-coral font-medium transition-colors"
               >
                 Sign Up
@@ -191,13 +227,14 @@ const LoginPage = () => {
 
         {/* Back to Home */}
         <div className="mt-6 text-center">
-          <Link 
-            to="/" 
+          <Link
+            to="/"
             className="text-text-muted hover:text-text-primary transition-colors"
           >
             ← Back to Home
           </Link>
         </div>
+
       </div>
     </div>
   );

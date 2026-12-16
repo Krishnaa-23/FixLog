@@ -15,7 +15,7 @@ const generateToken = (userId, role) => {
 // @access  Public
 const register = async (req, res) => {
   try {
-    const { username, email, password, firstName, lastName, role } = req.body;
+    const { username, email, password, firstName, lastName} = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -36,8 +36,8 @@ const register = async (req, res) => {
       password,
       firstName,
       lastName,
-      role
-    });
+      role: 'tester'
+});
 
     await user.save();
 

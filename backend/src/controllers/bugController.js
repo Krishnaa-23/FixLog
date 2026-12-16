@@ -170,20 +170,32 @@ const updateBug = async (req, res) => {
     }
 
     // Check permissions
-    const user = req.user;
-    if (user.role === 'tester' && bug.reporter.user.toString() !== user._id.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: 'Access denied'
-      });
-    }
-    if (user.role === 'developer' && bug.assignedTo?.toString() !== user._id.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: 'Access denied'
-      });
-    }
+const user = req.user;
 
+if (user.role === 'tester' && bug.reporter.user.toString() !== user._id.toString()) {
+  return res.status(403).json({
+    success: false,
+    message: 'Access denied'
+  });
+}
+
+if (user.role === 'developer' && bug.assignedTo?.toString() !== user._id.toString()) {
+  return res.status(403).json({
+    success: false,
+    message: 'Access denied'
+  });
+}
+
+// Prevent testers from changing bug status
+if (
+  user.role === 'tester' &&
+  Object.prototype.hasOwnProperty.call(req.body, 'status')
+) {
+  return res.status(403).json({
+    success: false,
+    message: 'Testers cannot change bug status'
+  });
+}
     const { title, description, priority, status, stepsToReproduce, expectedBehavior, actualBehavior } = req.body;
 
     // Update fields

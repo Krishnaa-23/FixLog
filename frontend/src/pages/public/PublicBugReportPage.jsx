@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getPublicProjects, reportBugPublic } from '../../utils/api';
@@ -11,6 +12,7 @@ const PublicBugReportPage = () => {
     reporterName: '',
     reporterEmail: ''
   });
+
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -25,20 +27,29 @@ const PublicBugReportPage = () => {
     { value: 'critical', label: 'Critical', color: 'bg-accent-red', borderColor: 'border-accent-red' }
   ];
 
-  // Fetch projects on component mount
+  // Fetch available projects when the page loads
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setProjectsLoading(true);
+
         const response = await getPublicProjects();
+
         if (response.data.success) {
           setProjects(response.data.data.projects);
         } else {
-          setErrors(prev => ({ ...prev, projects: 'Failed to load projects' }));
+          setErrors(prev => ({
+            ...prev,
+            projects: 'Failed to load projects'
+          }));
         }
       } catch (error) {
         console.error('Error fetching projects:', error);
-        setErrors(prev => ({ ...prev, projects: 'Failed to load projects' }));
+
+        setErrors(prev => ({
+          ...prev,
+          projects: 'Failed to load projects'
+        }));
       } finally {
         setProjectsLoading(false);
       }
@@ -49,11 +60,13 @@ const PublicBugReportPage = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    // Clear error when user starts typing
+
+    // Clear the corresponding error when the user changes a field
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -64,38 +77,42 @@ const PublicBugReportPage = () => {
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.project) {
       newErrors.project = 'Please select a project';
     }
-    
+
     if (!formData.title.trim()) {
       newErrors.title = 'Bug title is required';
     }
-    
+
     if (!formData.description.trim()) {
       newErrors.description = 'Bug description is required';
     }
-    
-    if (formData.reporterEmail && !/\S+@\S+\.\S+/.test(formData.reporterEmail)) {
+
+    if (
+      formData.reporterEmail &&
+      !/\S+@\S+\.\S+/.test(formData.reporterEmail)
+    ) {
       newErrors.reporterEmail = 'Please enter a valid email';
     }
-    
+
     return newErrors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const newErrors = validateForm();
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
-    
+
     setIsLoading(true);
+
     try {
-      // Prepare bug data for submission
       const bugData = {
         title: formData.title.trim(),
         description: formData.description.trim(),
@@ -106,17 +123,23 @@ const PublicBugReportPage = () => {
       };
 
       const response = await reportBugPublic(bugData);
-      
+
       if (response.data.success) {
-        // Use the actual bug ID from the response
         setBugId(`#${response.data.data.bug.id}`);
         setIsSubmitted(true);
       } else {
-        setErrors({ submit: response.data.message || 'Failed to submit bug report. Please try again.' });
+        setErrors({
+          submit: response.data.message ||
+            'Failed to submit bug report. Please try again.'
+        });
       }
     } catch (error) {
       console.error('Error submitting bug report:', error);
-      const errorMessage = error.response?.data?.message || 'Failed to submit bug report. Please try again.';
+
+      const errorMessage =
+        error.response?.data?.message ||
+        'Failed to submit bug report. Please try again.';
+
       setErrors({ submit: errorMessage });
     } finally {
       setIsLoading(false);
@@ -132,6 +155,7 @@ const PublicBugReportPage = () => {
       reporterName: '',
       reporterEmail: ''
     });
+
     setErrors({});
   };
 
@@ -143,14 +167,21 @@ const PublicBugReportPage = () => {
 
   return (
     <div className="min-h-screen bg-dark-bg">
+
       {/* Header */}
       <header className="bg-card-bg border-b border-gray-700 px-6 py-6">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div>
-            <h1 className="text-xl font-bold text-text-primary">XYZ Corp Bug Tracker</h1>
-            <p className="text-sm text-text-muted">Public Bug Report Form</p>
+            <h1 className="text-xl font-bold text-text-primary">
+              FixLog
+            </h1>
+
+            <p className="text-sm text-text-muted">
+              Public Bug Report Form
+            </p>
           </div>
-          <Link 
+
+          <Link
             to="/"
             className="bg-gray-600 hover:bg-gray-700 px-6 py-2 rounded-lg text-white font-medium transition-all duration-300 hover:scale-105"
           >
@@ -163,19 +194,34 @@ const PublicBugReportPage = () => {
       <div className="py-12 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="bg-card-bg rounded-xl p-8 shadow-2xl">
+
             <div className="mb-8">
-              <h2 className="text-2xl font-bold text-text-primary mb-2">Report a Bug</h2>
-              <p className="text-text-muted">Help us improve our software by reporting bugs you encounter</p>
+              <h2 className="text-2xl font-bold text-text-primary mb-2">
+                Report a Bug
+              </h2>
+
+              <p className="text-text-muted">
+                Help us improve our software by reporting bugs you encounter.
+              </p>
             </div>
 
             {!isSubmitted ? (
-              <form onSubmit={handleSubmit} className="bg-gray-50 p-8 rounded-lg">
-                {/* Project and Title Row */}
+              <form
+                onSubmit={handleSubmit}
+                className="bg-gray-50 p-8 rounded-lg"
+              >
+
+                {/* Project and Title */}
                 <div className="grid md:grid-cols-2 gap-6 mb-6">
+
                   <div>
-                    <label htmlFor="project" className="block text-sm font-bold text-gray-800 mb-2">
+                    <label
+                      htmlFor="project"
+                      className="block text-sm font-bold text-gray-800 mb-2"
+                    >
                       Project <span className="text-accent-red">*</span>
                     </label>
+
                     <select
                       id="project"
                       name="project"
@@ -187,26 +233,39 @@ const PublicBugReportPage = () => {
                       } ${projectsLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
                       <option value="">
-                        {projectsLoading ? 'Loading projects...' : 'Select a project...'}
+                        {projectsLoading
+                          ? 'Loading projects...'
+                          : 'Select a project...'}
                       </option>
+
                       {projects.map(project => (
                         <option key={project._id} value={project._id}>
                           {project.name}
                         </option>
                       ))}
                     </select>
+
                     {errors.project && (
-                      <p className="mt-1 text-sm text-accent-red">{errors.project}</p>
+                      <p className="mt-1 text-sm text-accent-red">
+                        {errors.project}
+                      </p>
                     )}
+
                     {errors.projects && (
-                      <p className="mt-1 text-sm text-accent-red">{errors.projects}</p>
+                      <p className="mt-1 text-sm text-accent-red">
+                        {errors.projects}
+                      </p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="title" className="block text-sm font-bold text-gray-800 mb-2">
+                    <label
+                      htmlFor="title"
+                      className="block text-sm font-bold text-gray-800 mb-2"
+                    >
                       Bug Title <span className="text-accent-red">*</span>
                     </label>
+
                     <input
                       type="text"
                       id="title"
@@ -218,17 +277,25 @@ const PublicBugReportPage = () => {
                         errors.title ? 'border-accent-red' : 'border-gray-300'
                       }`}
                     />
+
                     {errors.title && (
-                      <p className="mt-1 text-sm text-accent-red">{errors.title}</p>
+                      <p className="mt-1 text-sm text-accent-red">
+                        {errors.title}
+                      </p>
                     )}
                   </div>
+
                 </div>
 
                 {/* Bug Description */}
                 <div className="mb-6">
-                  <label htmlFor="description" className="block text-sm font-bold text-gray-800 mb-2">
+                  <label
+                    htmlFor="description"
+                    className="block text-sm font-bold text-gray-800 mb-2"
+                  >
                     Bug Description <span className="text-accent-red">*</span>
                   </label>
+
                   <textarea
                     id="description"
                     name="description"
@@ -240,14 +307,20 @@ const PublicBugReportPage = () => {
                       errors.description ? 'border-accent-red' : 'border-gray-300'
                     }`}
                   />
+
                   {errors.description && (
-                    <p className="mt-1 text-sm text-accent-red">{errors.description}</p>
+                    <p className="mt-1 text-sm text-accent-red">
+                      {errors.description}
+                    </p>
                   )}
                 </div>
 
                 {/* Priority Level */}
                 <div className="mb-8">
-                  <label className="block text-sm font-bold text-gray-800 mb-4">Priority Level</label>
+                  <label className="block text-sm font-bold text-gray-800 mb-4">
+                    Priority Level
+                  </label>
+
                   <div className="flex flex-wrap gap-6">
                     {priorities.map(priority => (
                       <label
@@ -262,16 +335,24 @@ const PublicBugReportPage = () => {
                           onChange={handleChange}
                           className="sr-only"
                         />
-                        <div className={`w-4 h-4 rounded-full border-2 mr-3 ${
-                          formData.priority === priority.value 
-                            ? priority.borderColor + ' bg-white' 
-                            : 'border-gray-400 bg-white'
-                        }`}>
+
+                        <div
+                          className={`w-4 h-4 rounded-full border-2 mr-3 ${
+                            formData.priority === priority.value
+                              ? priority.borderColor + ' bg-white'
+                              : 'border-gray-400 bg-white'
+                          }`}
+                        >
                           {formData.priority === priority.value && (
-                            <div className={`w-2 h-2 rounded-full ${priority.color} m-0.5`}></div>
+                            <div
+                              className={`w-2 h-2 rounded-full ${priority.color} m-0.5`}
+                            />
                           )}
                         </div>
-                        <span className={`px-4 py-1 rounded text-white font-medium text-sm ${priority.color}`}>
+
+                        <span
+                          className={`px-4 py-1 rounded text-white font-medium text-sm ${priority.color}`}
+                        >
                           {priority.label}
                         </span>
                       </label>
@@ -281,12 +362,20 @@ const PublicBugReportPage = () => {
 
                 {/* Reporter Information */}
                 <div className="mb-6">
-                  <h3 className="text-lg font-bold text-gray-800 mb-4">Reporter Information (Optional)</h3>
+                  <h3 className="text-lg font-bold text-gray-800 mb-4">
+                    Reporter Information (Optional)
+                  </h3>
+
                   <div className="grid md:grid-cols-2 gap-6">
+
                     <div>
-                      <label htmlFor="reporterName" className="block text-sm font-bold text-gray-800 mb-2">
+                      <label
+                        htmlFor="reporterName"
+                        className="block text-sm font-bold text-gray-800 mb-2"
+                      >
                         Your Name
                       </label>
+
                       <input
                         type="text"
                         id="reporterName"
@@ -299,9 +388,13 @@ const PublicBugReportPage = () => {
                     </div>
 
                     <div>
-                      <label htmlFor="reporterEmail" className="block text-sm font-bold text-gray-800 mb-2">
+                      <label
+                        htmlFor="reporterEmail"
+                        className="block text-sm font-bold text-gray-800 mb-2"
+                      >
                         Your Email
                       </label>
+
                       <input
                         type="email"
                         id="reporterEmail"
@@ -313,20 +406,28 @@ const PublicBugReportPage = () => {
                           errors.reporterEmail ? 'border-accent-red' : 'border-gray-300'
                         }`}
                       />
+
                       {errors.reporterEmail && (
-                        <p className="mt-1 text-sm text-accent-red">{errors.reporterEmail}</p>
+                        <p className="mt-1 text-sm text-accent-red">
+                          {errors.reporterEmail}
+                        </p>
                       )}
                     </div>
+
                   </div>
                 </div>
 
-                {/* Required Fields Note */}
-                <p className="text-sm text-accent-red mb-6">* Required fields</p>
+                {/* Required Fields */}
+                <p className="text-sm text-accent-red mb-6">
+                  * Required fields
+                </p>
 
-                {/* Submit Error */}
+                {/* Submission Error */}
                 {errors.submit && (
                   <div className="p-3 bg-accent-red/10 border border-accent-red rounded-lg mb-6">
-                    <p className="text-sm text-accent-red">{errors.submit}</p>
+                    <p className="text-sm text-accent-red">
+                      {errors.submit}
+                    </p>
                   </div>
                 )}
 
@@ -334,7 +435,7 @@ const PublicBugReportPage = () => {
                 <div className="flex gap-4">
                   <button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={isLoading || projectsLoading}
                     className="bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 hover:scale-105"
                   >
                     {isLoading ? (
@@ -346,7 +447,7 @@ const PublicBugReportPage = () => {
                       'Submit Bug Report'
                     )}
                   </button>
-                  
+
                   <button
                     type="button"
                     onClick={handleClearForm}
@@ -355,20 +456,27 @@ const PublicBugReportPage = () => {
                     Clear Form
                   </button>
                 </div>
+
               </form>
             ) : (
+
               /* Success Confirmation */
               <div className="bg-green-50 border border-green-200 rounded-lg p-8">
                 <div className="text-center">
+
                   <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                     <span className="text-white text-2xl">✓</span>
                   </div>
-                  
-                  <h3 className="text-xl font-bold text-green-800 mb-4">Success Confirmation</h3>
+
+                  <h3 className="text-xl font-bold text-green-800 mb-4">
+                    Success Confirmation
+                  </h3>
+
                   <p className="text-green-700 mb-4">
-                    Bug report submitted successfully! Bug ID: <span className="font-mono font-bold">{bugId}</span>
+                    Bug report submitted successfully! Bug ID:{' '}
+                    <span className="font-mono font-bold">{bugId}</span>
                   </p>
-                  
+
                   <div className="flex justify-center gap-4">
                     <button
                       onClick={handleReportAnother}
@@ -376,7 +484,7 @@ const PublicBugReportPage = () => {
                     >
                       Report Another Bug
                     </button>
-                    
+
                     <Link
                       to="/"
                       className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 hover:scale-105 inline-block"
@@ -384,9 +492,11 @@ const PublicBugReportPage = () => {
                       Back to Home
                     </Link>
                   </div>
+
                 </div>
               </div>
             )}
+
           </div>
         </div>
       </div>

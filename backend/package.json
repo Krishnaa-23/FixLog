@@ -1,7 +1,7 @@
 {
-  "name": "bug-tracker-backend",
+  "name": "fixlog-backend",
   "version": "1.0.0",
-  "description": "Bug Tracker Backend API - MVP",
+  "description": "FixLog - Bug Tracking and Management API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,13 +9,13 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
+    "fixlog",
     "bug-tracker",
     "express",
     "mongodb",
     "jwt",
     "rest-api"
   ],
-  "author": "XYZ Corp",
   "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -26,7 +26,7 @@
     "express-validator": "^7.0.1",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.0.3",
+    "mongoose": "^9.13.6",
     "validator": "^13.15.15"
   },
   "devDependencies": {
