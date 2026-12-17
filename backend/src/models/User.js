@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const validator = require('validator');
@@ -10,8 +11,12 @@ const userSchema = new mongoose.Schema({
     trim: true,
     minlength: [3, 'Username must be at least 3 characters'],
     maxlength: [30, 'Username cannot exceed 30 characters'],
-    match: [/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores']
+    match: [
+      /^[a-zA-Z0-9_]+$/,
+      'Username can only contain letters, numbers, and underscores'
+    ]
   },
+
   email: {
     type: String,
     required: [true, 'Email is required'],
@@ -19,23 +24,27 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     validate: [validator.isEmail, 'Please provide a valid email']
   },
+
   password: {
     type: String,
     required: [true, 'Password is required'],
     minlength: [6, 'Password must be at least 6 characters']
   },
+
   firstName: {
     type: String,
     required: [true, 'First name is required'],
     trim: true,
     maxlength: [50, 'First name cannot exceed 50 characters']
   },
+
   lastName: {
     type: String,
     required: [true, 'Last name is required'],
     trim: true,
     maxlength: [50, 'Last name cannot exceed 50 characters']
   },
+
   role: {
     type: String,
     enum: {
@@ -44,10 +53,12 @@ const userSchema = new mongoose.Schema({
     },
     required: [true, 'Role is required']
   },
+
   isActive: {
     type: Boolean,
     default: true
   }
+
 }, {
   timestamps: true
 });
@@ -55,18 +66,16 @@ const userSchema = new mongoose.Schema({
 // Indexes for better query performance
 userSchema.index({ role: 1 });
 
-// Hash password before saving
-userSchema.pre('save', async function(next) {
+// Hash password before saving (Mongoose 9 compatible)
+userSchema.pre('save', async function() {
   // Only hash the password if it has been modified (or is new)
-  if (!this.isModified('password')) return next();
-  
-  try {
-    const salt = await bcrypt.genSalt(parseInt(process.env.BCRYPT_ROUNDS) || 12);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+  if (!this.isModified('password')) return;
+
+  const salt = await bcrypt.genSalt(
+    parseInt(process.env.BCRYPT_ROUNDS) || 12
+  );
+
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Compare password method
